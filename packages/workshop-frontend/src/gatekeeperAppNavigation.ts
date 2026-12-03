@@ -268,19 +268,32 @@ export function parsePropertyGuideTarget(value: unknown): string {
 }
 
 // Exact hosts of the source records the Lisbeyond app links to: Notion pages, the Lisbeyond
-// Salesforce org (Bifana's SALESFORCE_INSTANCE_URL) and Google Drive/Docs folders.
+// Salesforce org (Bifana's SALESFORCE_INSTANCE_URL and its Lightning host), Google Drive/Docs
+// folders, and the property records a golden guide's Links section holds (LIS-698): the Hostaway
+// dashboard, the Airbnb and Booking.com listings and Infraspeak.
 const SOURCE_HOSTS = new Set([
   "notion.so", "www.notion.so", "notion.com", "www.notion.com", "app.notion.com",
-  "lisbeyondsf2025.my.salesforce.com",
+  "lisbeyondsf2025.my.salesforce.com", "lisbeyondsf2025.lightning.force.com",
   "drive.google.com", "docs.google.com",
+  "dashboard.hostaway.com",
+  "www.airbnb.com", "airbnb.com", "www.airbnb.pt",
+  "www.booking.com",
+  "new.infraspeak.com",
+  "maps.app.goo.gl",
 ]);
+
+/** Google Maps pins (a guide's A.2 row): only the /maps paths, never Google's /url redirector. */
+function isGoogleMaps(url: URL): boolean {
+  return (url.hostname === "www.google.com" || url.hostname === "google.com" || url.hostname === "maps.google.com")
+    && (url.pathname === "/maps" || url.pathname.startsWith("/maps/") || (url.hostname === "maps.google.com" && url.pathname === "/"));
+}
 
 /** Only governed source-record destinations (and Slack message permalinks) may escape the app frame. */
 export function parseGuideSourceUrl(value: unknown): string {
   if (typeof value !== "string" || value.length > 2000) throw new TypeError("Invalid guide source link.");
   let url: URL;
   try { url = new URL(value); } catch { throw new TypeError("Invalid guide source link."); }
-  const source = SOURCE_HOSTS.has(url.hostname);
+  const source = SOURCE_HOSTS.has(url.hostname) || isGoogleMaps(url);
   const slack = (url.hostname === "slack.com" || /^[a-z0-9-]+\.slack\.com$/.test(url.hostname))
     && /^\/archives\/[CG][A-Z0-9]{8,}\/p\d+$/.test(url.pathname);
   if (url.protocol !== "https:" || url.username || url.password || url.port || (!source && !slack)) {
