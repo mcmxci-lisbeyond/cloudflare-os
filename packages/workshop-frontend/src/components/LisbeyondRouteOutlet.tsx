@@ -6,7 +6,7 @@ import { GATEKEEPER_APP_ROUTES } from '../gatekeeperAppNavigation'
 // purpose: their route files redirect to the team pages (LIS-307), so old links keep working.
 const titles: Partial<Record<LisbeyondProductRoute, string>> = {
   home: 'Home', properties: 'Properties', 'sales/new-leads': 'New Leads',
-  workflows: 'Workflows', connections: 'Connections', settings: 'Settings',
+  workflows: 'Workflows', automations: 'Automations', connections: 'Connections', settings: 'Settings',
   'management/business-pulse': 'Weekly Business Pulse',
   finance: 'Finance', 'finance/invoices': 'Invoices', 'finance/pnl': 'P&L',
   renovations: 'Renovations', 'renovations/invoice-review': 'Invoice review',
