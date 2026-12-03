@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AskBifanaRouteImport } from './routes/ask-bifana'
+import { Route as AutomationsRouteImport } from './routes/automations'
 import { Route as BlueprintsRouteImport } from './routes/blueprints'
 import { Route as ConnectionsRouteImport } from './routes/connections'
 import { Route as ContextRouteImport } from './routes/context'
@@ -63,6 +64,11 @@ const AdminRoute = AdminRouteImport.update({
 const AskBifanaRoute = AskBifanaRouteImport.update({
   id: '/ask-bifana',
   path: '/ask-bifana',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AutomationsRoute = AutomationsRouteImport.update({
+  id: '/automations',
+  path: '/automations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlueprintsRoute = BlueprintsRouteImport.update({
@@ -260,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/ask-bifana': typeof AskBifanaRoute
+  '/automations': typeof AutomationsRoute
   '/blueprints': typeof BlueprintsRoute
   '/connections': typeof ConnectionsRoute
   '/context': typeof ContextRoute
@@ -302,6 +309,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/ask-bifana': typeof AskBifanaRoute
+  '/automations': typeof AutomationsRoute
   '/blueprints': typeof BlueprintsRoute
   '/connections': typeof ConnectionsRoute
   '/context': typeof ContextRoute
@@ -345,6 +353,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/ask-bifana': typeof AskBifanaRoute
+  '/automations': typeof AutomationsRoute
   '/blueprints': typeof BlueprintsRoute
   '/connections': typeof ConnectionsRoute
   '/context': typeof ContextRoute
@@ -389,6 +398,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/ask-bifana'
+    | '/automations'
     | '/blueprints'
     | '/connections'
     | '/context'
@@ -431,6 +441,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/ask-bifana'
+    | '/automations'
     | '/blueprints'
     | '/connections'
     | '/context'
@@ -473,6 +484,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/ask-bifana'
+    | '/automations'
     | '/blueprints'
     | '/connections'
     | '/context'
@@ -516,6 +528,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AskBifanaRoute: typeof AskBifanaRoute
+  AutomationsRoute: typeof AutomationsRoute
   BlueprintsRoute: typeof BlueprintsRoute
   ConnectionsRoute: typeof ConnectionsRoute
   ContextRoute: typeof ContextRoute
@@ -576,6 +589,13 @@ declare module '@tanstack/react-router' {
       path: '/ask-bifana'
       fullPath: '/ask-bifana'
       preLoaderRoute: typeof AskBifanaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/automations': {
+      id: '/automations'
+      path: '/automations'
+      fullPath: '/automations'
+      preLoaderRoute: typeof AutomationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blueprints': {
@@ -844,6 +864,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AskBifanaRoute: AskBifanaRoute,
+  AutomationsRoute: AutomationsRoute,
   BlueprintsRoute: BlueprintsRoute,
   ConnectionsRoute: ConnectionsRoute,
   ContextRoute: ContextRoute,

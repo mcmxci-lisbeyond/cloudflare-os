@@ -15,6 +15,7 @@ import {
   House,
   Key,
   Lightning,
+  Pulse,
   Receipt,
   ShareNetwork,
   ShieldCheck,
@@ -65,6 +66,7 @@ const ITEMS: Record<GatekeeperAppSidebarItemId, { label: string; icon: ReactNode
   'cleaning-calendar': { label: 'Cleaning calendar', icon: icon(CalendarBlank) },
   onboarding: { label: 'Onboarding & QA', icon: icon(ClipboardText) },
   'admin-workflows': { label: 'Workflows', icon: icon(Lightning) },
+  'admin-automations': { label: 'Automations', icon: icon(Pulse) },
   'admin-access': { label: 'Access', icon: icon(Key) },
   'admin-connections': { label: 'Connections', icon: icon(ShareNetwork) },
 }

@@ -13,6 +13,7 @@ export const GATEKEEPER_APP_ROUTES = {
   "ask-bifana": "/ask-bifana",
   onboarding: "/onboarding",
   workflows: "/workflows",
+  automations: "/automations",
   connections: "/connections",
   settings: "/settings",
   // Team sections (LIS-307). A team's own route is its Activity landing page.
@@ -57,6 +58,7 @@ export const GATEKEEPER_APP_SIDEBAR = {
     } },
     admin: { landing: "workflows", items: {
       "admin-workflows": "workflows",
+      "admin-automations": "automations",
       "admin-access": "settings",
       "admin-connections": "connections",
     } },

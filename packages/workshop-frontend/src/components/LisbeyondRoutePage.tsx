@@ -13,6 +13,7 @@ export type LisbeyondProductRoute =
   | 'sales/new-leads'
   | 'onboarding'
   | 'workflows'
+  | 'automations'
   | 'connections'
   | 'settings'
   | 'management/business-pulse'

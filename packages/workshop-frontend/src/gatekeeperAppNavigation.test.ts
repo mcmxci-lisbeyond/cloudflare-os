@@ -53,6 +53,19 @@ describe("parseGatekeeperAppSidebar", () => {
     expect(GATEKEEPER_APP_ROUTES["upkeep/cleaning-calendar"]).toBe("/upkeep/cleaning-calendar");
   });
 
+  it("keeps Automations to Admin, after Workflows (LIS-691)", () => {
+    expect(parseGatekeeperAppSidebar({ access: "active", top: [], sections: [
+      { id: "admin", items: ["admin-connections", "admin-automations", "admin-workflows"], open: false },
+      { id: "finance", items: ["admin-automations"], open: false },
+    ] }).sections).toEqual([
+      { id: "finance", items: [], open: false },
+      { id: "admin", items: ["admin-workflows", "admin-automations", "admin-connections"], open: false },
+    ]);
+    expect(GATEKEEPER_APP_SIDEBAR.sections.admin.items["admin-automations"]).toBe("automations");
+    expect(GATEKEEPER_APP_ROUTES.automations).toBe("/automations");
+    expect(parseGatekeeperAppRoute("automations")).toBe("automations");
+  });
+
   it("treats anything but a literal true as closed", () => {
     expect(parseGatekeeperAppSidebar({ access: "active", top: [], sections: [{ id: "upkeep", items: [], open: "yes" }] })
       .sections).toEqual([{ id: "upkeep", items: [], open: false }]);
