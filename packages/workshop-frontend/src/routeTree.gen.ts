@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AskBifanaRouteImport } from './routes/ask-bifana'
 import { Route as AutomationsRouteImport } from './routes/automations'
 import { Route as BlueprintsRouteImport } from './routes/blueprints'
+import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ConnectionsRouteImport } from './routes/connections'
 import { Route as ContextRouteImport } from './routes/context'
 import { Route as ExploreRouteImport } from './routes/explore'
@@ -74,6 +75,11 @@ const AutomationsRoute = AutomationsRouteImport.update({
 const BlueprintsRoute = BlueprintsRouteImport.update({
   id: '/blueprints',
   path: '/blueprints',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarRoute = CalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConnectionsRoute = ConnectionsRouteImport.update({
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/ask-bifana': typeof AskBifanaRoute
   '/automations': typeof AutomationsRoute
   '/blueprints': typeof BlueprintsRoute
+  '/calendar': typeof CalendarRoute
   '/connections': typeof ConnectionsRoute
   '/context': typeof ContextRoute
   '/explore': typeof ExploreRoute
@@ -311,6 +318,7 @@ export interface FileRoutesByTo {
   '/ask-bifana': typeof AskBifanaRoute
   '/automations': typeof AutomationsRoute
   '/blueprints': typeof BlueprintsRoute
+  '/calendar': typeof CalendarRoute
   '/connections': typeof ConnectionsRoute
   '/context': typeof ContextRoute
   '/explore': typeof ExploreRoute
@@ -355,6 +363,7 @@ export interface FileRoutesById {
   '/ask-bifana': typeof AskBifanaRoute
   '/automations': typeof AutomationsRoute
   '/blueprints': typeof BlueprintsRoute
+  '/calendar': typeof CalendarRoute
   '/connections': typeof ConnectionsRoute
   '/context': typeof ContextRoute
   '/explore': typeof ExploreRoute
@@ -400,6 +409,7 @@ export interface FileRouteTypes {
     | '/ask-bifana'
     | '/automations'
     | '/blueprints'
+    | '/calendar'
     | '/connections'
     | '/context'
     | '/explore'
@@ -443,6 +453,7 @@ export interface FileRouteTypes {
     | '/ask-bifana'
     | '/automations'
     | '/blueprints'
+    | '/calendar'
     | '/connections'
     | '/context'
     | '/explore'
@@ -486,6 +497,7 @@ export interface FileRouteTypes {
     | '/ask-bifana'
     | '/automations'
     | '/blueprints'
+    | '/calendar'
     | '/connections'
     | '/context'
     | '/explore'
@@ -530,6 +542,7 @@ export interface RootRouteChildren {
   AskBifanaRoute: typeof AskBifanaRoute
   AutomationsRoute: typeof AutomationsRoute
   BlueprintsRoute: typeof BlueprintsRoute
+  CalendarRoute: typeof CalendarRoute
   ConnectionsRoute: typeof ConnectionsRoute
   ContextRoute: typeof ContextRoute
   ExploreRoute: typeof ExploreRoute
@@ -603,6 +616,13 @@ declare module '@tanstack/react-router' {
       path: '/blueprints'
       fullPath: '/blueprints'
       preLoaderRoute: typeof BlueprintsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendar': {
+      id: '/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof CalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/connections': {
@@ -866,6 +886,7 @@ const rootRouteChildren: RootRouteChildren = {
   AskBifanaRoute: AskBifanaRoute,
   AutomationsRoute: AutomationsRoute,
   BlueprintsRoute: BlueprintsRoute,
+  CalendarRoute: CalendarRoute,
   ConnectionsRoute: ConnectionsRoute,
   ContextRoute: ContextRoute,
   ExploreRoute: ExploreRoute,

@@ -6,6 +6,7 @@ const LISBEYOND_APP_ID = 'lisbeyond'
 export type LisbeyondProductRoute =
   | 'home'
   | 'properties'
+  | 'calendar'
   | 'portfolio'
   | 'portfolio/revenue-management'
   | 'portfolio/business-pulse'

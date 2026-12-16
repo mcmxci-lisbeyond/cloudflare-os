@@ -5,6 +5,7 @@ export const MAX_GATEKEEPER_APP_PROMPT_LENGTH = 4_000;
 export const GATEKEEPER_APP_ROUTES = {
   home: "/",
   properties: "/properties",
+  calendar: "/calendar",
   portfolio: "/portfolio",
   "portfolio/revenue-management": "/portfolio/revenue-management",
   "portfolio/business-pulse": "/portfolio/business-pulse",
@@ -41,7 +42,7 @@ export type GatekeeperAppRoute = keyof typeof GATEKEEPER_APP_ROUTES;
  * page still checks access on the server.
  */
 export const GATEKEEPER_APP_SIDEBAR = {
-  top: ["home", "ask-bifana", "properties"],
+  top: ["home", "ask-bifana", "properties", "calendar"],
   sections: {
     management: { landing: "management/business-pulse", items: { "business-pulse": "management/business-pulse" } },
     finance: { landing: "finance", items: { "finance-invoices": "finance/invoices", "finance-pnl": "finance/pnl" } },

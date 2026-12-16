@@ -5,7 +5,7 @@ import { GATEKEEPER_APP_ROUTES } from '../gatekeeperAppNavigation'
 // Product routes this outlet hosts. The pre-team routes (/portfolio/*, /onboarding) are absent on
 // purpose: their route files redirect to the team pages (LIS-307), so old links keep working.
 const titles: Partial<Record<LisbeyondProductRoute, string>> = {
-  home: 'Home', properties: 'Properties', 'sales/new-leads': 'New Leads',
+  home: 'Home', properties: 'Properties', calendar: 'Calendar', 'sales/new-leads': 'New Leads',
   workflows: 'Workflows', automations: 'Automations', connections: 'Connections', settings: 'Settings',
   'management/business-pulse': 'Weekly Business Pulse',
   finance: 'Finance', 'finance/invoices': 'Invoices', 'finance/pnl': 'P&L',
