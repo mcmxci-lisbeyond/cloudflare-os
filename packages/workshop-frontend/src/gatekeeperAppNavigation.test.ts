@@ -24,7 +24,7 @@ describe("parseGatekeeperAppSidebar", () => {
   it("keeps known ids in the host's order and drops everything else", () => {
     expect(parseGatekeeperAppSidebar({
       access: "active",
-      top: ["properties", "home", "evil", "home"],
+      top: ["calendar", "properties", "home", "evil", "home"],
       sections: [
         { id: "sales", items: ["new-leads", "javascript:alert(1)"], open: false },
         { id: "finance", items: ["finance-pnl", "finance-invoices", "new-leads"], open: true, route: "https://evil.example" },
@@ -33,12 +33,18 @@ describe("parseGatekeeperAppSidebar", () => {
       ],
     })).toEqual({
       access: "active",
-      top: ["home", "properties"],
+      top: ["home", "properties", "calendar"],
       sections: [
         { id: "finance", items: ["finance-invoices", "finance-pnl"], open: true },
         { id: "sales", items: ["new-leads"], open: false },
       ],
     });
+  });
+
+  it("exposes top-level Calendar route in allowlist and top sidebar order (LIS-851)", () => {
+    expect(GATEKEEPER_APP_ROUTES.calendar).toBe("/calendar");
+    expect(parseGatekeeperAppRoute("calendar")).toBe("calendar");
+    expect(GATEKEEPER_APP_SIDEBAR.top).toEqual(["home", "ask-bifana", "properties", "calendar"]);
   });
 
   it("keeps Upkeep's Cleaning calendar to Upkeep, before Onboarding (LIS-510)", () => {

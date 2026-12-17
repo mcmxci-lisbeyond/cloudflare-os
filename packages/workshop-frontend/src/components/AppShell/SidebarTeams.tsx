@@ -42,6 +42,7 @@ const TOP: Record<GatekeeperAppSidebarTopItem, { label: string; icon: ReactNode 
   home: { label: 'Home', icon: icon(House) },
   'ask-bifana': { label: 'Ask Bifana', icon: icon(ChatCircleDots) },
   properties: { label: 'Properties', icon: icon(Buildings) },
+  calendar: { label: 'Calendar', icon: icon(CalendarBlank) },
 }
 
 const SECTIONS: Record<GatekeeperAppSidebarSectionId, { label: string; icon: ReactNode }> = {
