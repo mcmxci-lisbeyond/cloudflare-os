@@ -199,10 +199,10 @@ describe('Console v3 sidebar', () => {
     expect(onToggleCollapsed).toHaveBeenCalledTimes(2)
   })
 
-  it('shows only the three everyone-items until the app reports the sidebar (LIS-307)', async () => {
+  it('shows only the everyone-items until the app reports the sidebar (LIS-307)', async () => {
     const view = await renderSidebar()
     const navLinks = [...view.querySelectorAll('nav[aria-label="Main"] a')]
-    expect(navLinks.map((link) => link.textContent)).toEqual(['Home', 'Ask Bifana', 'Properties'])
+    expect(navLinks.map((link) => link.textContent)).toEqual(['Home', 'Ask Bifana', 'Properties', 'Calendar'])
     expect(view.querySelector('a[href="/connections"]')?.textContent)
       .toContain('Connections · Status unknown')
     expect(view.querySelector('button[aria-label="Admin"]')).toBeNull()
