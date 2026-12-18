@@ -48,7 +48,7 @@ export default function SidebarItem({
       {...linkProps}
       title={collapsed ? label : undefined}
       className={[
-        'group relative flex h-10 items-center gap-2.5 rounded-lg px-2.5 text-[13px] leading-[18px] tracking-[-0.25px] transition-colors max-md:h-11',
+        'group relative flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-[13px] leading-[18px] tracking-[-0.25px] transition-colors max-md:min-h-11',
         isActive
           ? 'bg-lb-rail-active/60 font-medium text-lb-rail-ink'
           : 'font-normal text-lb-rail-ink-2 hover:bg-lb-rail-active hover:text-lb-rail-ink',
@@ -64,7 +64,7 @@ export default function SidebarItem({
       </span>
       {!collapsed && (
         <>
-          <span className="min-w-0 flex-1 truncate">{label}</span>
+          <span className="min-w-0 flex-1 text-pretty">{label}</span>
           {trailing && <span className="shrink-0 text-lb-rail-muted">{trailing}</span>}
         </>
       )}
