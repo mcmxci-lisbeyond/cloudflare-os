@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
-  Buildings,
-  ChartPieSlice,
   ChatCircleDots,
-  House,
-  Lightning,
   MagnifyingGlass,
-  PlugsConnected,
-  UsersThree,
 } from '@phosphor-icons/react'
+import { useRailSidebar } from './railSidebarContext'
+import { destinations } from './SidebarTeams'
 import { useAuthenticatedApi } from '../../AuthContext'
 import type { GadgetMetadataWithTimestamps } from '@gadgets/workshop-shared/api'
 
@@ -25,16 +21,6 @@ type Command = {
   icon: ReactNode
   run: () => void
 }
-
-type PaletteData = {
-  gadgets: GadgetMetadataWithTimestamps[]
-}
-
-// Module-level cache shared across opens for the lifetime of the page. The palette serves this
-// instantly on open and only refetches when it's older than the TTL (stale-while-revalidate), so
-// hammering ⌘K doesn't spam RPCs while newly-created items still appear on the next open.
-const PALETTE_CACHE_TTL_MS = 30_000
-let paletteCache: { data: PaletteData; fetchedAt: number } | null = null
 
 // A command after fuzzy matching: carries the indices of the characters that matched the query so
 // we can bold them in the label.
@@ -113,21 +99,21 @@ export default function CommandPalette({
   open: boolean
   onClose: () => void
 }) {
-  const { authenticatedApi } = useAuthenticatedApi()
+  const { authenticatedApi, currentUser } = useAuthenticatedApi()
   const navigate = useNavigate()
+  const { sidebar } = useRailSidebar()
+  const identity = currentUser?.id
+  const chats = identity && sidebar?.access === 'active' && sidebar.top.includes('ask-bifana')
 
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
-  const [gadgets, setGadgets] = useState<GadgetMetadataWithTimestamps[]>(
-    () => paletteCache?.data.gadgets ?? [],
-  )
+  const [results, setResults] = useState<{ owner: string; gadgets: GadgetMetadataWithTimestamps[] }>()
+  const gadgets = results && results.owner === identity ? results.gadgets : null
 
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
-  // Reset transient state and focus the input each time the palette opens. Serve cached results
-  // instantly, then refetch in the background only when the cache is missing or stale. Nothing runs
-  // while the palette is closed.
+  // Load private titles for the current identity only. Discard results from closed or changed sessions.
   useEffect(() => {
     if (!open) return
     setQuery('')
@@ -135,27 +121,21 @@ export default function CommandPalette({
     // Defer focus until after the element is painted.
     const id = requestAnimationFrame(() => inputRef.current?.focus())
 
-    if (paletteCache) {
-      setGadgets(paletteCache.data.gadgets)
+    if (!chats || !identity) {
+      setResults(undefined)
+      return () => cancelAnimationFrame(id)
     }
-
     let cancelled = false
-    const isFresh = paletteCache && Date.now() - paletteCache.fetchedAt < PALETTE_CACHE_TTL_MS
-    if (!isFresh) {
-      authenticatedApi.listGadgets()
-        .then((gadgetList) => {
-          const data: PaletteData = { gadgets: gadgetList }
-          paletteCache = { data, fetchedAt: Date.now() }
-          if (cancelled) return
-          setGadgets(data.gadgets)
-        })
-        .catch((err) => console.error('Command palette: failed to load items', err))
-    }
+    authenticatedApi.listGadgets()
+      .then(items => {
+        if (!cancelled) setResults({ owner: identity, gadgets: items })
+      })
+      .catch(() => { if (!cancelled) setResults(undefined) })
     return () => {
       cancelled = true
       cancelAnimationFrame(id)
     }
-  }, [open, authenticatedApi])
+  }, [open, authenticatedApi, chats, identity])
 
   const go = useCallback(
     (run: () => void) => {
@@ -169,52 +149,14 @@ export default function CommandPalette({
     const needle = query.trim()
     const searching = needle.length > 0
 
-    const nav: Command[] = [
-      {
-        id: 'nav-home',
-        label: 'Home',
-        icon: <House size={15} />,
-        run: () => navigate({ to: '/' }),
-      },
-      {
-        id: 'nav-properties',
-        label: 'Properties',
-        icon: <Buildings size={15} />,
-        run: () => navigate({ to: '/properties' }),
-      },
-      {
-        id: 'nav-portfolio',
-        label: 'Portfolio',
-        icon: <ChartPieSlice size={15} />,
-        run: () => navigate({ to: '/portfolio' }),
-      },
-      {
-        id: 'nav-new-leads',
-        label: 'Portfolio · New Leads',
-        icon: <UsersThree size={15} />,
-        run: () => navigate({ to: '/portfolio/new-leads' }),
-      },
-      {
-        id: 'nav-ask-bifana',
-        label: 'Ask Bifana',
-        icon: <ChatCircleDots size={15} />,
-        run: () => navigate({ to: '/ask-bifana' }),
-      },
-      {
-        id: 'nav-workflows',
-        label: 'Workflows',
-        icon: <Lightning size={15} />,
-        run: () => navigate({ to: '/workflows' }),
-      },
-      {
-        id: 'nav-connections',
-        label: 'Connections',
-        icon: <PlugsConnected size={15} />,
-        run: () => navigate({ to: '/connections' }),
-      },
-    ]
+    const nav: Command[] = destinations(sidebar, true).map(({ label, icon, to }) => ({
+      id: 'nav-' + to,
+      label,
+      icon,
+      run: () => navigate({ to }),
+    }))
 
-    const wsBase: Command[] = gadgets
+    const wsBase: Command[] = (chats && gadgets ? gadgets : [])
       .toSorted((a, b) => b.lastActive.getTime() - a.lastActive.getTime())
       .map((g) => ({
         id: `ws-${g.id}`,
@@ -250,7 +192,7 @@ export default function CommandPalette({
     const groups = built.filter((g) => g.items.length > 0)
     const flat = groups.flatMap((g) => g.items)
     return { groups, flat }
-  }, [query, gadgets, navigate])
+  }, [query, gadgets, navigate, sidebar, chats])
 
   // Keep the active index in range as the result set changes.
   useEffect(() => {

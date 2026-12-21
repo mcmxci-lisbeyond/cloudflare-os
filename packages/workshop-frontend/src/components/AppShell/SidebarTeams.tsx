@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
   ArrowClockwise,
@@ -9,8 +9,6 @@ import {
   ChartPieSlice,
   ChatCircleDots,
   ClipboardText,
-  Coins,
-  Hammer,
   Handshake,
   House,
   Key,
@@ -21,8 +19,6 @@ import {
   ShieldCheck,
   Star,
   TrendUp,
-  UsersThree,
-  Wrench,
 } from '@phosphor-icons/react'
 import SidebarItem from './SidebarItem'
 import { useRailSidebar } from './railSidebarContext'
@@ -31,7 +27,7 @@ import {
   GATEKEEPER_APP_SIDEBAR,
   type GatekeeperAppRoute,
   type GatekeeperAppSidebarItemId,
-  type GatekeeperAppSidebarSection,
+  type GatekeeperAppSidebar,
   type GatekeeperAppSidebarSectionId,
   type GatekeeperAppSidebarTopItem,
 } from '../../gatekeeperAppNavigation'
@@ -45,16 +41,6 @@ const TOP: Record<GatekeeperAppSidebarTopItem, { label: string; icon: ReactNode 
   calendar: { label: 'Calendar', icon: icon(CalendarBlank) },
 }
 
-const SECTIONS: Record<GatekeeperAppSidebarSectionId, { label: string; icon: ReactNode }> = {
-  management: { label: 'Management', icon: icon(ChartPieSlice) },
-  finance: { label: 'Finance', icon: icon(Coins) },
-  renovations: { label: 'Renovations', icon: icon(Hammer) },
-  sales: { label: 'Sales', icon: icon(Handshake) },
-  'property-management': { label: 'Property Management', icon: icon(UsersThree) },
-  upkeep: { label: 'Upkeep', icon: icon(Wrench) },
-  admin: { label: 'Admin', icon: icon(ShieldCheck) },
-}
-
 const ITEMS: Record<GatekeeperAppSidebarItemId, { label: string; icon: ReactNode }> = {
   'business-pulse': { label: 'Business Pulse', icon: icon(ChartPieSlice) },
   'finance-invoices': { label: 'Invoices', icon: icon(Receipt) },
@@ -62,6 +48,7 @@ const ITEMS: Record<GatekeeperAppSidebarItemId, { label: string; icon: ReactNode
   'renovations-invoice-review': { label: 'Invoice review', icon: icon(Receipt) },
   'new-leads': { label: 'New Leads', icon: icon(TrendUp) },
   'owner-success': { label: 'Owner & Property Success', icon: icon(Handshake) },
+  'guest-inbox': { label: 'Guest Inbox', icon: icon(ChatCircleDots) },
   'guest-success': { label: 'Guest Success', icon: icon(Star) },
   'revenue-management': { label: 'Revenue Management', icon: icon(ChartLineUp) },
   'cleaning-calendar': { label: 'Cleaning calendar', icon: icon(CalendarBlank) },
@@ -76,35 +63,35 @@ const pathOf = (route: GatekeeperAppRoute) => GATEKEEPER_APP_ROUTES[route]
 const itemRoute = (section: GatekeeperAppSidebarSectionId, item: GatekeeperAppSidebarItemId) =>
   (GATEKEEPER_APP_SIDEBAR.sections[section].items as Record<string, GatekeeperAppRoute>)[item]
 
-// Which team rows the employee has opened or closed, remembered per browser (display only).
-const OPEN_KEY = 'lb-rail-sections-open-v1'
-function readOpen(): Record<string, boolean> {
-  try { return JSON.parse(window.localStorage.getItem(OPEN_KEY) ?? '{}') as Record<string, boolean> } catch { return {} }
-}
-function writeOpen(value: Record<string, boolean>) {
-  try { window.localStorage.setItem(OPEN_KEY, JSON.stringify(value)) } catch { /* display only */ }
+// Both the rail and palette use the host's validated route table, including for old cached reports.
+export function destinations(sidebar: GatekeeperAppSidebar | null, includeAdmin = false) {
+  const top: GatekeeperAppSidebarTopItem[] = ['home', 'calendar', 'properties', 'ask-bifana']
+  const rows: { label: string; icon: ReactNode; to: ReturnType<typeof pathOf> }[] = top
+    .filter(id => sidebar?.access === 'active' ? sidebar.top.includes(id) : id === 'home')
+    .map(id => ({ ...TOP[id], to: pathOf(id) }))
+  if (!sidebar) return rows
+  const allowed = new Set(sidebar.sections.flatMap(section => section.items))
+  for (const section of sidebar.sections) {
+    for (const id of section.items) {
+      if (section.id === 'admin') {
+        if (!includeAdmin) continue
+      } else {
+        if (sidebar.access !== 'active') continue
+        if (id === 'renovations-invoice-review' && allowed.has('finance-invoices')) continue
+        if (!['finance-invoices', 'renovations-invoice-review', 'guest-inbox', 'onboarding', 'revenue-management'].includes(id)) continue
+      }
+      rows.push({ ...ITEMS[id], to: pathOf(itemRoute(section.id, id)) })
+    }
+  }
+  return rows
 }
 
-/** The primary navigation (LIS-307): everyone's top items, then one row per team. */
 export function SidebarTeams({ collapsed }: { collapsed: boolean }) {
   const { sidebar } = useRailSidebar()
-  const [open, setOpen] = useState<Record<string, boolean>>(readOpen)
-  const pathname = useRouterState({ select: s => s.location.pathname })
-  const top = sidebar ? sidebar.top : GATEKEEPER_APP_SIDEBAR.top
-  const sections = (sidebar?.sections ?? []).filter(section => section.id !== 'admin')
-
-  const toggle = useCallback((id: string, current: boolean) => {
-    setOpen(previous => {
-      const next = { ...previous, [id]: !current }
-      writeOpen(next)
-      return next
-    })
-  }, [])
-
   return (
     <nav aria-label="Main" className={`flex flex-col gap-0.5 ${collapsed ? 'px-2' : 'px-3'}`}>
-      {top.map(item => (
-        <SidebarItem key={item} to={pathOf(item)} label={TOP[item].label} icon={TOP[item].icon} collapsed={collapsed} />
+      {destinations(sidebar).map(({ label, to, icon }) => (
+        <SidebarItem key={to} to={to} label={label} icon={icon} collapsed={collapsed} />
       ))}
       {sidebar?.access === 'pending' && !collapsed && (
         <p className="px-2.5 py-2 text-[12px] leading-4 text-lb-rail-muted">Your access is being set up.</p>
@@ -121,67 +108,7 @@ export function SidebarTeams({ collapsed }: { collapsed: boolean }) {
           {!collapsed && <span>Sections didn't load · Retry</span>}
         </button>
       )}
-      {sections.length > 0 && <div className="h-2" aria-hidden="true" />}
-      {sections.map(section => (
-        <TeamRow
-          key={section.id}
-          section={section}
-          collapsed={collapsed}
-          expanded={open[section.id] ?? (section.open || isWithin(section, pathname))}
-          onToggle={toggle}
-        />
-      ))}
     </nav>
-  )
-}
-
-function isWithin(section: GatekeeperAppSidebarSection, pathname: string) {
-  return section.items.some(item => pathOf(itemRoute(section.id, item)) === pathname)
-}
-
-function TeamRow({ section, collapsed, expanded, onToggle }: {
-  section: GatekeeperAppSidebarSection
-  collapsed: boolean
-  expanded: boolean
-  onToggle: (id: string, current: boolean) => void
-}) {
-  const definition = GATEKEEPER_APP_SIDEBAR.sections[section.id]
-  // Pages under the team; a page that is the team's own landing does not repeat as a child.
-  const pages = section.items.filter(item => itemRoute(section.id, item) !== definition.landing)
-  const meta = SECTIONS[section.id]
-  if (collapsed || pages.length === 0) {
-    return <SidebarItem to={pathOf(definition.landing)} label={meta.label} icon={meta.icon} collapsed={collapsed} />
-  }
-  const childrenId = `rail-team-${section.id}`
-  return (
-    <div>
-      <div className="flex items-center gap-0.5">
-        <div className="min-w-0 flex-1">
-          <SidebarItem to={pathOf(definition.landing)} label={meta.label} icon={meta.icon} />
-        </div>
-        <button
-          type="button"
-          aria-expanded={expanded}
-          aria-controls={childrenId}
-          aria-label={`${expanded ? 'Hide' : 'Show'} ${meta.label} pages`}
-          onClick={() => onToggle(section.id, expanded)}
-          className="press flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-lb-rail-muted transition-[background-color,color] hover:bg-lb-rail-active hover:text-lb-rail-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lb-rail-label max-md:h-11"
-        >
-          <CaretRight
-            size={12}
-            aria-hidden="true"
-            className={`transition-transform duration-200 ease-out motion-reduce:transition-none ${expanded ? 'rotate-90' : ''}`}
-          />
-        </button>
-      </div>
-      {expanded && (
-        <div id={childrenId} className="mb-1 flex flex-col gap-0.5 pl-5">
-          {pages.map(item => (
-            <SidebarItem key={item} to={pathOf(itemRoute(section.id, item))} label={ITEMS[item].label} icon={ITEMS[item].icon} />
-          ))}
-        </div>
-      )}
-    </div>
   )
 }
 
