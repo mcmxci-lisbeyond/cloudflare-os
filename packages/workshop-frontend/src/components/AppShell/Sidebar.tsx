@@ -106,20 +106,16 @@ export default function Sidebar({
         </button>
       </div>
 
-      <SidebarWorkspacesProvider>
-        {/* Scrolling middle: the team navigation (LIS-307), then the Favorites / Recent lists.
-            Founders can have many team rows, so the navigation scrolls instead of pinning.
-            min-h-0 lets flex children compute scroll height correctly. */}
-        <div className="sidebar-scroll mt-3 min-h-0 flex-1 overflow-y-auto">
-          <SidebarTeams collapsed={collapsed} />
-          <div className="mt-1">
+      <div className="sidebar-scroll mt-3 min-h-0 flex-1 overflow-y-auto">
+        <SidebarTeams collapsed={collapsed} />
+        {sidebar?.access === 'active' && sidebar.top.includes('ask-bifana') && (
+          <SidebarWorkspacesProvider>
             <SidebarWorkspacesLists collapsed={collapsed} />
-          </div>
-        </div>
-      </SidebarWorkspacesProvider>
-
-      {/* Connections moves into the Admin pop-out once the app has reported the sidebar. */}
-      {!sidebar && <RailConnections collapsed={collapsed} />}
+          </SidebarWorkspacesProvider>
+        )}
+      </div>
+      {sidebar?.sections.some(section => section.items.includes('admin-connections')) &&
+        <RailConnections collapsed={collapsed} />}
       <RailAdmin collapsed={collapsed} />
       <SidebarUtilityStrip collapsed={collapsed} />
     </aside>

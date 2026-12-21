@@ -50,6 +50,7 @@ export const GATEKEEPER_APP_SIDEBAR = {
     sales: { landing: "sales", items: { "new-leads": "sales/new-leads" } },
     "property-management": { landing: "property-management", items: {
       "owner-success": "property-management/owner-success",
+      "guest-inbox": "property-management/guest-success",
       "guest-success": "property-management/guest-success",
       "revenue-management": "property-management/revenue-management",
     } },

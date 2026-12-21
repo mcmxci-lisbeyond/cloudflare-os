@@ -199,42 +199,22 @@ describe('Console v3 sidebar', () => {
     expect(onToggleCollapsed).toHaveBeenCalledTimes(2)
   })
 
-  it('shows only the everyone-items until the app reports the sidebar (LIS-307)', async () => {
+  it('starts on Home without speculative staff or administrator links', async () => {
     const view = await renderSidebar()
-    const navLinks = [...view.querySelectorAll('nav[aria-label="Main"] a')]
-    expect(navLinks.map((link) => link.textContent)).toEqual(['Home', 'Ask Bifana', 'Properties', 'Calendar'])
-    expect(view.querySelector('a[href="/connections"]')?.textContent)
-      .toContain('Connections · Status unknown')
-    expect(view.querySelector('button[aria-label="Admin"]')).toBeNull()
+    expect([...view.querySelectorAll('nav[aria-label="Main"] a')].map(link => link.getAttribute('href'))).toEqual(['/'])
+    expect(view.querySelector('a[href="/connections"]')).toBeNull()
   })
 
-  it("renders Mónica's teams: her own open with its pages, Sales collapsed, no Admin", async () => {
-    window.localStorage.clear()
+  it('links straight to finance without stale Sales or unfinished pages', async () => {
     const view = await renderSidebar({ sidebar: MONICA })
     const links = [...view.querySelectorAll('nav[aria-label="Main"] a')]
-    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Home', '/'], ['Ask Bifana', '/ask-bifana'], ['Properties', '/properties'],
-      ['Finance', '/finance'], ['Invoices', '/finance/invoices'], ['P&L', '/finance/pnl'],
-      ['Sales', '/sales'],
-    ])
-    expect(view.querySelector('button[aria-label="Hide Finance pages"]')?.getAttribute('aria-expanded')).toBe('true')
-    expect(view.querySelector('button[aria-label="Show Sales pages"]')?.getAttribute('aria-expanded')).toBe('false')
-    // Connections lives under Admin now; Mónica has neither.
-    expect(view.querySelector('a[href="/connections"]')).toBeNull()
+    expect(links.map(link => link.getAttribute('href'))).toEqual(['/', '/properties', '/ask-bifana', '/finance/invoices'])
     expect(view.querySelector('button[aria-label="Admin"]')).toBeNull()
-
-    await act(async () => view.querySelector<HTMLButtonElement>('button[aria-label="Hide Finance pages"]')?.click())
-    expect(view.querySelector('a[href="/finance/invoices"]')).toBeNull()
-    expect(JSON.parse(window.localStorage.getItem('lb-rail-sections-open-v1') ?? '{}')).toEqual({ finance: false })
-    await act(async () => view.querySelector<HTMLButtonElement>('button[aria-label="Show Sales pages"]')?.click())
-    expect(view.querySelector('a[href="/sales/new-leads"]')?.textContent).toBe('New Leads')
-    window.localStorage.clear()
   })
 
   it('gives administrators an Admin pop-out that closes on Escape', async () => {
     const view = await renderSidebar({ sidebar: BRAM })
-    // Management's only page is its landing, so it is one row with no arrow.
-    expect(view.querySelector('a[href="/management/business-pulse"]')?.textContent).toBe('Management')
+    expect(view.querySelector('a[href="/management/business-pulse"]')).toBeNull()
     expect(view.querySelector('button[aria-label$="Management pages"]')).toBeNull()
     const admin = view.querySelector<HTMLButtonElement>('button[aria-label="Admin"]')!
     await act(async () => admin.click())
@@ -257,20 +237,20 @@ describe('Console v3 sidebar', () => {
     const view = await renderSidebar({ sidebar: parseGatekeeperAppSidebar({
       access: 'unavailable', top: ['home', 'ask-bifana', 'properties'], sections: [] }) })
     expect([...view.querySelectorAll('nav[aria-label="Main"] a')].map((link) => link.textContent))
-      .toEqual(['Home', 'Ask Bifana', 'Properties'])
+      .toEqual(['Home'])
     expect(view.textContent).toContain("Sections didn't load · Retry")
   })
 
   it('shows team rows icon-only, without arrows, on the collapsed rail', async () => {
     const view = await renderSidebar({ collapsed: true, sidebar: MONICA })
-    const finance = view.querySelector<HTMLAnchorElement>('a[href="/finance"]')
+    const finance = view.querySelector<HTMLAnchorElement>('a[href="/finance/invoices"]')
     expect(finance?.textContent).toBe('')
-    expect(finance?.getAttribute('title')).toBe('Finance')
+    expect(finance?.getAttribute('title')).toBe('Invoices')
     expect(view.querySelector('button[aria-label$="Finance pages"]')).toBeNull()
   })
 
   it('keeps Connections reachable when no route has reported status', async () => {
-    const view = await renderSidebar()
+    const view = await renderSidebar({ sidebar: BRAM })
     const link = view.querySelector<HTMLAnchorElement>('a[href="/connections"]')
     expect(link?.getAttribute('aria-label')).toBe('Connections · Status unknown')
   })
@@ -285,7 +265,7 @@ describe('Console v3 sidebar', () => {
       { id: 'mews', name: 'Mews', state: 'live', detail: 'Live' },
       { id: 'infraspeak', name: 'Infraspeak', state: 'live', detail: 'Live' },
     ]
-    const view = await renderSidebar({ rows })
+    const view = await renderSidebar({ sidebar: BRAM, rows })
     const link = view.querySelector<HTMLAnchorElement>('a[href="/connections"]')
     expect(link?.getAttribute('aria-label')).toBe('Connections · 5 connected')
     expect(link?.textContent).toContain('Connections · 5 connected')
@@ -293,14 +273,14 @@ describe('Console v3 sidebar', () => {
   })
 
   it('keeps an empty terminal report distinct from zero connected', async () => {
-    const view = await renderSidebar({ rows: [] })
+    const view = await renderSidebar({ sidebar: BRAM, rows: [] })
     expect(view.querySelector('a[href="/connections"]')?.getAttribute('aria-label'))
       .toBe('Connections · Unavailable')
   })
 
   it('keeps the compact Connections link labeled when collapsed', async () => {
     const view = await renderSidebar({
-      collapsed: true,
+      sidebar: BRAM, collapsed: true,
       rows: [{ id: 'hostaway', name: 'Hostaway', state: 'live', detail: 'Live' }],
     })
     const link = view.querySelector<HTMLAnchorElement>('a[href="/connections"]')
